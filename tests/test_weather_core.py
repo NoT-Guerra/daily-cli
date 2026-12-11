@@ -2,7 +2,7 @@ from datetime import datetime
 
 from rich.console import Console
 
-from daily_cli.config import example_config_text, parse_config
+from daily_cli.config import example_config_text, parse_config, tomllib
 from daily_cli.providers.base import Context, run_provider
 from daily_cli.providers.weather import build_url, weather
 from daily_cli.render import render
@@ -48,8 +48,6 @@ def test_broken_provider_becomes_error_section():
 
 
 def test_example_config_is_valid_and_ordered():
-    import tomllib
-
     cfg = parse_config(tomllib.loads(example_config_text()))
     assert [n for n, _ in cfg.enabled()] == ["weather", "calendar", "tasks", "reminders"]
 
