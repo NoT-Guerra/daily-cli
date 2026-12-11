@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "daily-cli"
+version = "0.1.0"
+description = "A terminal morning briefing: weather, calendar, tasks and reminders from pluggable providers configured in TOML."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Nicholas Guerra" }]
+dependencies = ["typer>=0.12", "rich>=13", "tomli>=2; python_version < '3.11'"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+daily = "daily_cli.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+daily_cli = ["example_config.toml"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # typer.Option() defaults are idiomatic
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

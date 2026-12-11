@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+# Local data: never commit real bank statements or the database
+*.db
+data/
+reports/
+!sample_data/

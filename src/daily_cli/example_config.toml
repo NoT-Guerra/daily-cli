@@ -1,0 +1,29 @@
+# daily-cli configuration. Copy to ~/.config/daily/config.toml (or run `daily init`).
+# Each [providers.<name>] table enables a provider; remove a table to disable it.
+# Providers are shown in the order they appear in `order`.
+
+order = ["weather", "calendar", "tasks", "reminders"]
+
+[providers.weather]
+# Cesena, Italy. Find coordinates on https://open-meteo.com/
+latitude = 44.14
+longitude = 12.24
+place = "Cesena"
+days = 3
+
+[providers.calendar]
+# One or more .ics files (exported from Google Calendar, Outlook, Thunderbird...)
+files = ["~/.config/daily/calendar.ics"]
+lookahead_days = 2
+
+[providers.tasks]
+file = "~/.config/daily/tasks.json"
+show_done = false
+
+[providers.reminders]
+# Fixed-date and weekly reminders
+items = [
+  { text = "Pay rent", day_of_month = 1 },
+  { text = "Gym", weekdays = ["mon", "wed", "fri"] },
+  { text = "Car insurance renewal", date = "2027-03-15", warn_days = 14 },
+]
