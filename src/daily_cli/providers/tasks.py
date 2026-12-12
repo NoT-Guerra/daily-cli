@@ -41,8 +41,11 @@ class TaskStore:
 
     def add(self, text: str, due: date | None = None) -> Task:
         tasks = self.load()
-        task = Task(id=max((t.id for t in tasks), default=0) + 1, text=text,
-                    due=due.isoformat() if due else None)
+        task = Task(
+            id=max((t.id for t in tasks), default=0) + 1,
+            text=text,
+            due=due.isoformat() if due else None,
+        )
         self.save([*tasks, task])
         return task
 
@@ -81,8 +84,13 @@ def tasks(options: dict[str, Any], ctx: Context) -> Section:
         if t.due_date:
             delta = (t.due_date - ctx.today).days
             overdue = delta < 0 and not t.done
-            detail = (f"overdue by {-delta}d" if overdue else "due today" if delta == 0
-                      else f"due in {delta}d")
+            detail = (
+                f"overdue by {-delta}d"
+                if overdue
+                else "due today"
+                if delta == 0
+                else f"due in {delta}d"
+            )
         mark = "✓" if t.done else "•"
         items.append(Item(f"{mark} [{t.id}] {t.text}", detail=detail, highlight=overdue))
     return Section("Tasks", items, empty_message="No open tasks. 🎉")

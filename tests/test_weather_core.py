@@ -26,8 +26,11 @@ def test_weather_parsing_with_fake_fetch():
         seen.append(url)
         return FAKE
 
-    section = weather({"latitude": 44.14, "longitude": 12.24, "place": "Cesena"},
-                      Context(datetime(2026, 12, 11, 8)), fetch=fake_fetch)
+    section = weather(
+        {"latitude": 44.14, "longitude": 12.24, "place": "Cesena"},
+        Context(datetime(2026, 12, 11, 8)),
+        fetch=fake_fetch,
+    )
     assert "latitude=44.14" in seen[0]
     assert section.title == "Weather · Cesena"
     texts = [i.text for i in section.items]
@@ -54,8 +57,13 @@ def test_example_config_is_valid_and_ordered():
 
 def test_render_smoke():
     console = Console(record=True, width=80)
-    sections = [run_provider("reminders", {"items": [{"text": "Gym", "weekdays": ["fri"]}]},
-                             Context(datetime(2026, 12, 11, 8)))]
+    sections = [
+        run_provider(
+            "reminders",
+            {"items": [{"text": "Gym", "weekdays": ["fri"]}]},
+            Context(datetime(2026, 12, 11, 8)),
+        )
+    ]
     render(sections, datetime(2026, 12, 11, 8), console)
     out = console.export_text()
     assert "Good morning" in out and "Gym" in out
