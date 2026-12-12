@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from rich.console import Console, Group
+from rich.console import Console, Group, RenderableType
 from rich.panel import Panel
 from rich.text import Text
 
@@ -20,6 +20,7 @@ def greeting(now: datetime) -> str:
 
 
 def section_panel(section: Section) -> Panel:
+    body: RenderableType
     if section.error:
         body = Text(f"⚠ {section.error}", style="yellow")
     elif not section.items:

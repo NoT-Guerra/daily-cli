@@ -45,8 +45,13 @@ def unfold(lines: Iterable[str]) -> Iterator[str]:
 
 
 def _unescape(value: str) -> str:
-    return (value.replace("\\n", "\n").replace("\\N", "\n").replace("\\,", ",")
-            .replace("\\;", ";").replace("\\\\", "\\"))
+    return (
+        value.replace("\\n", "\n")
+        .replace("\\N", "\n")
+        .replace("\\,", ",")
+        .replace("\\;", ";")
+        .replace("\\\\", "\\")
+    )
 
 
 def parse_dt(value: str, params: dict[str, str]) -> tuple[datetime, bool]:
@@ -74,11 +79,18 @@ def parse_ics(text: str) -> list[tuple[Event, dict[str, str] | None]]:
                 rrule = None
                 if "RRULE" in props:
                     rrule = dict(p.split("=", 1) for p in props["RRULE"][0].split(";") if "=" in p)
-                events.append((
-                    Event(start, end, _unescape(props.get("SUMMARY", ("(no title)", {}))[0]),
-                          _unescape(props.get("LOCATION", ("", {}))[0]), all_day),
-                    rrule,
-                ))
+                events.append(
+                    (
+                        Event(
+                            start,
+                            end,
+                            _unescape(props.get("SUMMARY", ("(no title)", {}))[0]),
+                            _unescape(props.get("LOCATION", ("", {}))[0]),
+                            all_day,
+                        ),
+                        rrule,
+                    )
+                )
             props = None
             continue
         if props is None or ":" not in line:
@@ -104,8 +116,9 @@ def _step(dt: datetime, freq: str, n: int) -> datetime:
     raise ValueError(f"Unsupported RRULE FREQ={freq}")
 
 
-def expand_occurrences(event: Event, rrule: dict[str, str] | None,
-                       window_start: datetime, window_end: datetime) -> Iterator[Event]:
+def expand_occurrences(
+    event: Event, rrule: dict[str, str] | None, window_start: datetime, window_end: datetime
+) -> Iterator[Event]:
     """Yield occurrences of ``event`` that overlap [window_start, window_end)."""
     duration = (event.end - event.start) if event.end else timedelta(0)
     if not rrule:
@@ -141,7 +154,7 @@ def expand_occurrences(event: Event, rrule: dict[str, str] | None,
 def upcoming(paths: Iterable[Path], now: datetime, lookahead_days: int) -> list[Event]:
     day_start = datetime.combine(now.date(), time())
     window_end = day_start + timedelta(days=lookahead_days)
-    found = []
+    found: list[Event] = []
     for path in paths:
         for event, rrule in parse_ics(Path(path).read_text(encoding="utf-8")):
             found.extend(expand_occurrences(event, rrule, day_start, window_end))

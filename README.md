@@ -103,6 +103,7 @@ Remove a `[providers.x]` table to disable that provider.
 # src/daily_cli/providers/quote.py
 from .base import Context, Item, Section, register
 
+
 @register("quote")
 def quote(options: dict, ctx: Context) -> Section:
     return Section("Quote of the day", [Item(options.get("text", "Keep pushing."))])

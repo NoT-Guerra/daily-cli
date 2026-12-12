@@ -37,8 +37,9 @@ def test_recurrence_respects_count():
 
 
 def test_provider_highlights_current_event():
-    section = calendar({"files": [str(ICS)], "lookahead_days": 2},
-                       Context(datetime(2026, 12, 11, 9, 30)))
+    section = calendar(
+        {"files": [str(ICS)], "lookahead_days": 2}, Context(datetime(2026, 12, 11, 9, 30))
+    )
     texts = [i.text for i in section.items]
     assert texts[0] == "Today 09:00  Stand-up meeting"
     assert section.items[0].highlight

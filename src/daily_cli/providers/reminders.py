@@ -26,8 +26,9 @@ def due_reminders(items: list[dict[str, Any]], today: date) -> list[Item]:
             warn = timedelta(days=int(r.get("warn_days", 0)))
             if today <= when <= today + warn:
                 left = (when - today).days
-                out.append(Item(text, detail="today" if left == 0 else f"in {left}d",
-                                highlight=left <= 1))
+                out.append(
+                    Item(text, detail="today" if left == 0 else f"in {left}d", highlight=left <= 1)
+                )
         else:
             raise ValueError(f"Reminder '{text}' needs weekdays, day_of_month or date")
     return out
@@ -35,5 +36,8 @@ def due_reminders(items: list[dict[str, Any]], today: date) -> list[Item]:
 
 @register("reminders")
 def reminders(options: dict[str, Any], ctx: Context) -> Section:
-    return Section("Reminders", due_reminders(options.get("items", []), ctx.today),
-                   empty_message="No reminders today.")
+    return Section(
+        "Reminders",
+        due_reminders(options.get("items", []), ctx.today),
+        empty_message="No reminders today.",
+    )

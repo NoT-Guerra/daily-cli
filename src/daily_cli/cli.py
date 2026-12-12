@@ -13,8 +13,11 @@ from .providers import Context, run_provider
 from .providers.tasks import TaskStore
 from .render import render
 
-app = typer.Typer(add_completion=False, invoke_without_command=True,
-                  help="Your day at a glance: weather, calendar, tasks and reminders.")
+app = typer.Typer(
+    add_completion=False,
+    invoke_without_command=True,
+    help="Your day at a glance: weather, calendar, tasks and reminders.",
+)
 task_app = typer.Typer(help="Manage the local task list.")
 app.add_typer(task_app, name="task")
 console = Console()
@@ -43,14 +46,19 @@ def main(
         raise typer.Exit(1)
     cfg = load_config(path)
     context = Context(now=datetime.now())
-    sections = [run_provider(name, opts, context) for name, opts in cfg.enabled()
-                if not only or name in only]
+    sections = [
+        run_provider(name, opts, context)
+        for name, opts in cfg.enabled()
+        if not only or name in only
+    ]
     render(sections, context.now, console)
 
 
 @app.command()
-def init(path: Path = typer.Option(DEFAULT_PATH, help="Where to write the config."),
-         force: bool = typer.Option(False, help="Overwrite an existing file.")) -> None:
+def init(
+    path: Path = typer.Option(DEFAULT_PATH, help="Where to write the config."),
+    force: bool = typer.Option(False, help="Overwrite an existing file."),
+) -> None:
     """Write an example config file."""
     if path.exists() and not force:
         console.print(f"[yellow]{path} already exists (use --force to overwrite).[/]")
@@ -61,8 +69,9 @@ def init(path: Path = typer.Option(DEFAULT_PATH, help="Where to write the config
 
 
 @task_app.command("add")
-def task_add(text: str, due: str = typer.Option(None, help="Due date YYYY-MM-DD."),
-             config: Path = ConfigOpt) -> None:
+def task_add(
+    text: str, due: str = typer.Option(None, help="Due date YYYY-MM-DD."), config: Path = ConfigOpt
+) -> None:
     t = _tasks_store(config).add(text, date.fromisoformat(due) if due else None)
     console.print(f"Added task [bold]{t.id}[/]: {t.text}")
 
@@ -84,8 +93,10 @@ def task_list(config: Path = ConfigOpt, all_: bool = typer.Option(False, "--all"
     for t in _tasks_store(config).load():
         if t.done and not all_:
             continue
-        console.print(f"{'✓' if t.done else '•'} [{t.id}] {t.text}"
-                      + (f" [dim](due {t.due})[/]" if t.due else ""))
+        console.print(
+            f"{'✓' if t.done else '•'} [{t.id}] {t.text}"
+            + (f" [dim](due {t.due})[/]" if t.due else "")
+        )
 
 
 if __name__ == "__main__":
