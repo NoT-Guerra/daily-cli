@@ -111,6 +111,46 @@ def quote(options: dict, ctx: Context) -> Section:
 
 Import the module in `providers/__init__.py` and add `[providers.quote]` to the config.
 
+## Design decisions
+
+- **Providers as decorated functions.** A provider is `(options, ctx) -> Section`, registered
+  with `@register("name")`. A plugin system based on entry points or abstract classes would
+  add ceremony for four small blocks; a registry dictionary keeps adding a provider to one
+  file plus one import.
+- **Error isolation in one place.** `run_provider` wraps every call and turns any exception
+  into a red "error" panel. The broad `except` is deliberate and limited to that function:
+  a morning briefing that shows three blocks and one warning is more useful than a traceback.
+- **Open-Meteo with `urllib`.** It needs no API key (nothing secret to configure) and the
+  call is a single GET, so the standard library is enough and `requests` is not a dependency.
+  Requests have a 5 s timeout so a slow network cannot hang the terminal.
+- **A small iCalendar parser instead of the `icalendar` package.** For a read-only view of
+  personal calendars only a subset is needed (line unfolding, `DTSTART`/`DTEND`, `SUMMARY`,
+  `LOCATION`, simple `RRULE`), and under 200 lines keep the tool dependency-light; the price is
+  the limited coverage listed below. For full RFC 5545 support, `icalendar` +
+  `recurring-ical-events` would be the right swap, behind the same provider interface.
+- **TOML config and JSON tasks.** TOML is in the standard library from Python 3.11
+  (`tomllib`, with `tomli` as fallback on 3.10) and is comfortable to edit by hand. Tasks
+  are written to a temporary file and then renamed, which is atomic on POSIX, so a crash
+  never leaves a half-written task list.
+
+## Validation
+
+- Tests for the calendar parser (folded lines, fields, look-ahead window, recurrence with
+  `COUNT`), tasks (round-trip, ordering, overdue flag), reminders and the CLI commands.
+- The weather provider is tested with a fake fetch function, so CI never calls the network;
+  a test also checks that the request URL carries no API key.
+- A deliberately broken provider must become an error section, and the example config must
+  load and keep its order.
+- CI runs ruff (lint and format), mypy and pytest.
+
+## Limitations
+
+- Calendar: `TZID` times are treated as local time, and `EXDATE`, `BYDAY` and modified
+  occurrences (`RECURRENCE-ID`) are not supported, so complex recurring events can show up
+  on the wrong days.
+- No caching: every run calls Open-Meteo, so the weather block is empty offline.
+- Local files only: no CalDAV or Google Calendar sync.
+
 ## Project structure
 
 ```
@@ -131,7 +171,8 @@ tests/                  # pytest, network calls are faked
 
 ```bash
 pip install -e ".[dev]"
-ruff check .
+ruff check . && ruff format --check .
+mypy src
 pytest
 ```
 
